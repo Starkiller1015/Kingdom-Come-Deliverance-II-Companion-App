@@ -1,22 +1,29 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Kingdom Come Deliverance Companion API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
-    description: Health operations
+  - name: alchemy
+  - name: horses
+  - name: herbs
+  - name: dice
+  - name: npcs
+  - name: guides
+  - name: map
+  - name: favorites
+  - name: notes
+  - name: search
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +31,470 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /alchemy/potions:
+    get:
+      operationId: listPotions
+      tags: [alchemy]
+      summary: List all potions
+      parameters:
+        - name: search
+          in: query
+          schema: { type: string }
+        - name: difficulty
+          in: query
+          schema: { type: string }
+        - name: effect
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: List of potions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Potion"
+
+  /alchemy/potions/{id}:
+    get:
+      operationId: getPotion
+      tags: [alchemy]
+      summary: Get potion details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Potion detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Potion"
+        "404":
+          description: Not found
+
+  /alchemy/ingredients:
+    get:
+      operationId: listIngredients
+      tags: [alchemy]
+      summary: List all alchemy ingredients
+      parameters:
+        - name: search
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: List of ingredients
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Ingredient"
+
+  /alchemy/stats:
+    get:
+      operationId: getAlchemyStats
+      tags: [alchemy]
+      summary: Alchemy summary stats
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AlchemyStats"
+
+  /horses:
+    get:
+      operationId: listHorses
+      tags: [horses]
+      summary: List all horses
+      parameters:
+        - name: search
+          in: query
+          schema: { type: string }
+        - name: minSpeed
+          in: query
+          schema: { type: integer }
+        - name: minStamina
+          in: query
+          schema: { type: integer }
+        - name: minCapacity
+          in: query
+          schema: { type: integer }
+        - name: acquireMethod
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: List of horses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Horse"
+
+  /horses/{id}:
+    get:
+      operationId: getHorse
+      tags: [horses]
+      summary: Get horse details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Horse detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Horse"
+        "404":
+          description: Not found
+
+  /herbs:
+    get:
+      operationId: listHerbs
+      tags: [herbs]
+      summary: List all herbs
+      parameters:
+        - name: search
+          in: query
+          schema: { type: string }
+        - name: region
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: List of herbs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Herb"
+
+  /herbs/{id}:
+    get:
+      operationId: getHerb
+      tags: [herbs]
+      summary: Get herb details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Herb detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Herb"
+        "404":
+          description: Not found
+
+  /dice:
+    get:
+      operationId: listDice
+      tags: [dice]
+      summary: List all special dice
+      parameters:
+        - name: search
+          in: query
+          schema: { type: string }
+        - name: rarity
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: List of dice
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Die"
+
+  /dice/{id}:
+    get:
+      operationId: getDie
+      tags: [dice]
+      summary: Get die details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Die detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Die"
+        "404":
+          description: Not found
+
+  /npcs:
+    get:
+      operationId: listNpcs
+      tags: [npcs]
+      summary: List all NPCs
+      parameters:
+        - name: search
+          in: query
+          schema: { type: string }
+        - name: location
+          in: query
+          schema: { type: string }
+        - name: role
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: List of NPCs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Npc"
+
+  /npcs/{id}:
+    get:
+      operationId: getNpc
+      tags: [npcs]
+      summary: Get NPC details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: NPC detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Npc"
+        "404":
+          description: Not found
+
+  /guides:
+    get:
+      operationId: listGuides
+      tags: [guides]
+      summary: List all guides and tips
+      parameters:
+        - name: search
+          in: query
+          schema: { type: string }
+        - name: category
+          in: query
+          schema: { type: string }
+        - name: difficulty
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: List of guides
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Guide"
+
+  /guides/{id}:
+    get:
+      operationId: getGuide
+      tags: [guides]
+      summary: Get guide details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Guide detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Guide"
+        "404":
+          description: Not found
+
+  /map/markers:
+    get:
+      operationId: listMapMarkers
+      tags: [map]
+      summary: List all map markers
+      parameters:
+        - name: category
+          in: query
+          schema: { type: string }
+        - name: search
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: List of map markers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MapMarker"
+
+  /favorites:
+    get:
+      operationId: listFavorites
+      tags: [favorites]
+      summary: List all favorited items
+      responses:
+        "200":
+          description: Favorites list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Favorite"
+    post:
+      operationId: addFavorite
+      tags: [favorites]
+      summary: Add an item to favorites
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FavoriteInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Favorite"
+
+  /favorites/{id}:
+    delete:
+      operationId: removeFavorite
+      tags: [favorites]
+      summary: Remove a favorite
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Deleted
+
+  /notes:
+    get:
+      operationId: listNotes
+      tags: [notes]
+      summary: List all user notes
+      parameters:
+        - name: entityType
+          in: query
+          schema: { type: string }
+        - name: entityId
+          in: query
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Notes list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Note"
+    post:
+      operationId: createNote
+      tags: [notes]
+      summary: Create a note
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NoteInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Note"
+
+  /notes/{id}:
+    patch:
+      operationId: updateNote
+      tags: [notes]
+      summary: Update a note
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NoteUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Note"
+    delete:
+      operationId: deleteNote
+      tags: [notes]
+      summary: Delete a note
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Deleted
+
+  /search:
+    get:
+      operationId: globalSearch
+      tags: [search]
+      summary: Search across all content
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Search results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SearchResults"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +502,328 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    Potion:
+      type: object
+      required: [id, name, difficulty, effects, ingredients, brewingSteps]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        difficulty:
+          type: string
+        effects:
+          type: array
+          items:
+            type: string
+        ingredients:
+          type: array
+          items:
+            $ref: "#/components/schemas/PotionIngredient"
+        brewingSteps:
+          type: array
+          items:
+            type: string
+        imageUrl:
+          type: ["string", "null"]
+        value:
+          type: ["integer", "null"]
+        duration:
+          type: ["string", "null"]
+
+    PotionIngredient:
+      type: object
+      required: [name, quantity]
+      properties:
+        name:
+          type: string
+        quantity:
+          type: integer
+        base:
+          type: boolean
+
+    Ingredient:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        locations:
+          type: array
+          items:
+            type: string
+        effects:
+          type: array
+          items:
+            type: string
+
+    AlchemyStats:
+      type: object
+      required: [totalPotions, byDifficulty]
+      properties:
+        totalPotions:
+          type: integer
+        byDifficulty:
+          type: object
+          additionalProperties:
+            type: integer
+        totalIngredients:
+          type: integer
+
+    Horse:
+      type: object
+      required: [id, name, speed, stamina, courage, capacity]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        speed:
+          type: integer
+        stamina:
+          type: integer
+        courage:
+          type: integer
+        capacity:
+          type: integer
+        acquireMethod:
+          type: string
+        location:
+          type: ["string", "null"]
+        price:
+          type: ["integer", "null"]
+        coat:
+          type: ["string", "null"]
+        imageUrl:
+          type: ["string", "null"]
+
+    Herb:
+      type: object
+      required: [id, name, locations]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        locations:
+          type: array
+          items:
+            type: string
+        regions:
+          type: array
+          items:
+            type: string
+        commonUses:
+          type: array
+          items:
+            type: string
+        nearbyAlchemyBenches:
+          type: array
+          items:
+            type: string
+        rarity:
+          type: ["string", "null"]
+        imageUrl:
+          type: ["string", "null"]
+
+    Die:
+      type: object
+      required: [id, name, rarity, effects]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        rarity:
+          type: string
+        effects:
+          type: array
+          items:
+            type: string
+        obtainedFrom:
+          type: ["string", "null"]
+        imageUrl:
+          type: ["string", "null"]
+        faces:
+          type: array
+          items:
+            type: integer
+
+    Npc:
+      type: object
+      required: [id, name, role, location]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        role:
+          type: string
+        location:
+          type: string
+        description:
+          type: ["string", "null"]
+        quests:
+          type: array
+          items:
+            type: string
+        services:
+          type: array
+          items:
+            type: string
+        imageUrl:
+          type: ["string", "null"]
+        isShopkeeper:
+          type: boolean
+        faction:
+          type: ["string", "null"]
+
+    Guide:
+      type: object
+      required: [id, title, category, difficulty, content]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        category:
+          type: string
+        difficulty:
+          type: string
+        summary:
+          type: ["string", "null"]
+        content:
+          type: string
+        tips:
+          type: array
+          items:
+            type: string
+        relatedGuides:
+          type: array
+          items:
+            type: integer
+
+    MapMarker:
+      type: object
+      required: [id, name, category, x, y]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        category:
+          type: string
+        x:
+          type: number
+        y:
+          type: number
+        description:
+          type: ["string", "null"]
+        icon:
+          type: ["string", "null"]
+        region:
+          type: ["string", "null"]
+
+    Favorite:
+      type: object
+      required: [id, entityType, entityId, entityName, createdAt]
+      properties:
+        id:
+          type: integer
+        entityType:
+          type: string
+        entityId:
+          type: integer
+        entityName:
+          type: string
+        createdAt:
+          type: string
+
+    FavoriteInput:
+      type: object
+      required: [entityType, entityId, entityName]
+      properties:
+        entityType:
+          type: string
+        entityId:
+          type: integer
+        entityName:
+          type: string
+
+    Note:
+      type: object
+      required: [id, entityType, entityId, content, createdAt]
+      properties:
+        id:
+          type: integer
+        entityType:
+          type: string
+        entityId:
+          type: integer
+        content:
+          type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: ["string", "null"]
+
+    NoteInput:
+      type: object
+      required: [entityType, entityId, content]
+      properties:
+        entityType:
+          type: string
+        entityId:
+          type: integer
+        content:
+          type: string
+
+    NoteUpdate:
+      type: object
+      required: [content]
+      properties:
+        content:
+          type: string
+
+    SearchResults:
+      type: object
+      required: [potions, horses, herbs, dice, npcs, guides]
+      properties:
+        potions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Potion"
+        horses:
+          type: array
+          items:
+            $ref: "#/components/schemas/Horse"
+        herbs:
+          type: array
+          items:
+            $ref: "#/components/schemas/Herb"
+        dice:
+          type: array
+          items:
+            $ref: "#/components/schemas/Die"
+        npcs:
+          type: array
+          items:
+            $ref: "#/components/schemas/Npc"
+        guides:
+          type: array
+          items:
+            $ref: "#/components/schemas/Guide"
