@@ -7,6 +7,14 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/componen
 import { Skeleton } from "@/components/ui/skeleton";
 import { RarityBadge } from "@/components/RarityBadge";
 import { Badge } from "@/components/ui/badge";
+import { SectionHero } from "@/components/SectionHero";
+
+const RARITY_ICON: Record<string, string> = {
+  "Common": "⚪",
+  "Uncommon": "🟢",
+  "Rare": "🔵",
+  "Legendary": "🟡",
+};
 
 export default function DicePage() {
   const [search, setSearch] = useState("");
@@ -18,11 +26,13 @@ export default function DicePage() {
   });
 
   return (
-    <div className="container mx-auto p-4 md:p-8 space-y-8 animate-in fade-in duration-500">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-4xl font-serif font-bold text-primary tracking-tight">Dice</h1>
-        <p className="text-muted-foreground text-lg">Special and loaded dice.</p>
-      </div>
+    <div className="container mx-auto p-4 md:p-8 space-y-6 animate-in fade-in duration-500">
+      <SectionHero
+        image="/images/heroes/dice.png"
+        title="Dice"
+        subtitle="Loaded, special, and legendary dice from across Bohemia."
+        overlay="side"
+      />
 
       <div className="flex flex-col sm:flex-row gap-4 items-center bg-card p-4 rounded-lg border border-border shadow-sm">
         <Input
@@ -66,9 +76,12 @@ export default function DicePage() {
             <Link key={die.id} href={`/dice/${die.id}`}>
               <Card className={`h-full hover-elevate border-border/50 bg-card/80 backdrop-blur-sm transition-all cursor-pointer group ${die.rarity.toLowerCase() === 'legendary' ? 'rarity-legendary border-amber-500/30 bg-amber-500/5' : ''}`}>
                 <CardHeader className="pb-2">
-                  <CardTitle className="font-serif text-xl group-hover:text-primary transition-colors">
-                    {die.name}
-                  </CardTitle>
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="text-lg">{RARITY_ICON[die.rarity] ?? "⚪"}</span>
+                    <CardTitle className="font-serif text-lg group-hover:text-primary transition-colors">
+                      {die.name}
+                    </CardTitle>
+                  </div>
                   <RarityBadge rarity={die.rarity} className="w-fit" />
                 </CardHeader>
                 <CardContent className="mt-2 text-sm text-muted-foreground line-clamp-2 min-h-[40px]">

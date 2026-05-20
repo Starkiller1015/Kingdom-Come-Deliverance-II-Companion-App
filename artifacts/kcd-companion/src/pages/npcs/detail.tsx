@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Mic, Save, Trash2, Edit2 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
+import { NpcPortraitPanel } from "@/components/NpcAvatar";
 
 export default function NpcDetailPage() {
   const params = useParams();
@@ -115,20 +116,24 @@ export default function NpcDetailPage() {
         <div className="absolute top-0 right-0">
           <FavoriteButton entityType="npc" entityId={npc.id} entityName={npc.name} className="h-12 w-12" />
         </div>
-        
-        <h1 className="text-4xl md:text-5xl font-serif font-bold text-primary tracking-tight">{npc.name}</h1>
-        <div className="flex flex-wrap items-center gap-3 mt-4">
-          <Badge variant="outline">{npc.role}</Badge>
-          <Badge variant="secondary" className="bg-secondary/50">📍 {npc.location}</Badge>
-          {npc.faction && <Badge variant="outline" className="border-border">Faction: {npc.faction}</Badge>}
-          {npc.isShopkeeper && <Badge variant="secondary" className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 border">🛒 Shopkeeper</Badge>}
+
+        <div className="flex flex-col sm:flex-row gap-6 items-start">
+          <NpcPortraitPanel name={npc.name} role={npc.role} />
+          <div className="flex-1 min-w-0">
+            <h1 className="text-4xl md:text-5xl font-serif font-bold text-primary tracking-tight">{npc.name}</h1>
+            <div className="flex flex-wrap items-center gap-3 mt-4">
+              <Badge variant="outline">{npc.role}</Badge>
+              <Badge variant="secondary" className="bg-secondary/50">📍 {npc.location}</Badge>
+              {npc.faction && <Badge variant="outline" className="border-border">Faction: {npc.faction}</Badge>}
+              {npc.isShopkeeper && <Badge variant="secondary" className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 border">🛒 Shopkeeper</Badge>}
+            </div>
+            {npc.description && (
+              <p className="text-lg text-muted-foreground mt-6 leading-relaxed italic border-l-4 border-primary/30 pl-4 py-1">
+                "{npc.description}"
+              </p>
+            )}
+          </div>
         </div>
-        
-        {npc.description && (
-          <p className="text-lg text-muted-foreground mt-6 leading-relaxed italic border-l-4 border-primary/30 pl-4 py-1">
-            "{npc.description}"
-          </p>
-        )}
       </div>
 
       <Separator className="my-8 opacity-50" />

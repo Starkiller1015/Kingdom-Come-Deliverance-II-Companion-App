@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { StatBar } from "@/components/StatBar";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { Badge } from "@/components/ui/badge";
+import { SectionHero } from "@/components/SectionHero";
 
 export default function HorsesPage() {
   const [search, setSearch] = useState("");
@@ -19,11 +20,13 @@ export default function HorsesPage() {
   });
 
   return (
-    <div className="container mx-auto p-4 md:p-8 space-y-8 animate-in fade-in duration-500">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-4xl font-serif font-bold text-primary tracking-tight">Horses</h1>
-        <p className="text-muted-foreground text-lg">Mounts of Bohemia.</p>
-      </div>
+    <div className="container mx-auto p-4 md:p-8 space-y-6 animate-in fade-in duration-500">
+      <SectionHero
+        image="/images/heroes/horses.png"
+        title="Horses"
+        subtitle="Mounts, stats, and stables across Bohemia."
+        overlay="side"
+      />
 
       <div className="flex flex-col sm:flex-row gap-4 items-center bg-card p-4 rounded-lg border border-border shadow-sm">
         <Input

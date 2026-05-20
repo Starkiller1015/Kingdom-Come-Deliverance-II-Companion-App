@@ -7,6 +7,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/componen
 import { Skeleton } from "@/components/ui/skeleton";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { Badge } from "@/components/ui/badge";
+import { SectionHero } from "@/components/SectionHero";
+import { NpcAvatar } from "@/components/NpcAvatar";
 
 export default function NpcsPage() {
   const [search, setSearch] = useState("");
@@ -18,11 +20,13 @@ export default function NpcsPage() {
   });
 
   return (
-    <div className="container mx-auto p-4 md:p-8 space-y-8 animate-in fade-in duration-500">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-4xl font-serif font-bold text-primary tracking-tight">NPCs</h1>
-        <p className="text-muted-foreground text-lg">People of Bohemia.</p>
-      </div>
+    <div className="container mx-auto p-4 md:p-8 space-y-6 animate-in fade-in duration-500">
+      <SectionHero
+        image="/images/heroes/npcs.png"
+        title="People of Bohemia"
+        subtitle="Characters, factions, and faces of 1403."
+        overlay="side"
+      />
 
       <div className="flex flex-col sm:flex-row gap-4 items-center bg-card p-4 rounded-lg border border-border shadow-sm">
         <Input
@@ -70,21 +74,26 @@ export default function NpcsPage() {
                   <div className="absolute top-4 right-4 z-10">
                     <FavoriteButton entityType="npc" entityId={npc.id} entityName={npc.name} />
                   </div>
-                  <CardTitle className="font-serif text-xl group-hover:text-primary transition-colors pr-8">
-                    {npc.name}
-                  </CardTitle>
-                  <div className="flex items-center gap-2 flex-wrap text-xs text-muted-foreground">
-                    <Badge variant="outline" className="font-normal">{npc.role}</Badge>
-                    {npc.isShopkeeper && <Badge variant="secondary" className="font-normal bg-secondary/50">🛒 Shopkeeper</Badge>}
+                  <div className="flex items-start gap-3 pr-8">
+                    <NpcAvatar name={npc.name} size="md" />
+                    <div className="min-w-0">
+                      <CardTitle className="font-serif text-lg group-hover:text-primary transition-colors leading-snug">
+                        {npc.name}
+                      </CardTitle>
+                      <div className="flex flex-wrap items-center gap-2 mt-1">
+                        <Badge variant="outline" className="font-normal text-xs">{npc.role}</Badge>
+                        {npc.isShopkeeper && <Badge variant="secondary" className="font-normal text-xs bg-secondary/50">🛒</Badge>}
+                      </div>
+                    </div>
                   </div>
                 </CardHeader>
-                <CardContent className="mt-2 text-sm text-muted-foreground">
-                  <div className="flex items-center gap-1 mb-2">
-                    <span className="text-foreground">📍</span> {npc.location}
+                <CardContent className="mt-1 text-sm text-muted-foreground">
+                  <div className="flex items-center gap-1 mb-1">
+                    <span>📍</span> {npc.location}
                   </div>
                   {npc.faction && (
-                    <div className="text-xs">
-                      Faction: <span className="text-foreground">{npc.faction}</span>
+                    <div className="text-xs text-muted-foreground/70">
+                      {npc.faction}
                     </div>
                   )}
                 </CardContent>

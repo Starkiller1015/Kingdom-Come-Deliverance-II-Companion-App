@@ -81,9 +81,15 @@ export function AppLayout({ children }: AppLayoutProps) {
     <div className="flex min-h-[100dvh] w-full flex-col md:flex-row bg-background">
       {/* Desktop Sidebar */}
       <aside className="hidden md:flex w-60 flex-col border-r border-border bg-sidebar h-[100dvh] sticky top-0">
-        <div className="p-6">
-          <Link href="/" className="flex items-center gap-2">
-            <span className="font-serif text-2xl font-bold text-primary">KCD Codex</span>
+        <div className="p-4 pb-2">
+          <Link href="/" className="flex flex-col gap-2">
+            <img
+              src="/images/heroes/sidebar-logo.png"
+              alt="KCD Codex"
+              className="w-full h-20 object-cover rounded-lg border border-border/40 shadow-sm"
+              onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
+            />
+            <span className="font-serif text-2xl font-bold text-primary px-1">KCD Codex</span>
           </Link>
         </div>
         

@@ -307,6 +307,16 @@ export default function MapPage() {
             transition: isDragging ? "none" : "transform 0.05s ease-out",
           }}
         >
+          {/* Parchment map background image */}
+          <img
+            src="/images/heroes/map-bg.png"
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+            style={{ opacity: 0.18 }}
+            onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
+          />
+
           {/* Terrain Background */}
           <div
             className="absolute inset-0"

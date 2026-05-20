@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "wouter";
-import { useListPotions, getListPotionsQueryKey } from "@workspace/api-client-react";
+import { useListPotions } from "@workspace/api-client-react";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
@@ -8,6 +8,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { DifficultyBadge } from "@/components/DifficultyBadge";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { Badge } from "@/components/ui/badge";
+import { SectionHero } from "@/components/SectionHero";
+
+const POTION_COLORS: Record<string, string> = {
+  "Beginner": "from-emerald-900/30 to-card",
+  "Intermediate": "from-amber-900/30 to-card",
+  "Advanced": "from-orange-900/30 to-card",
+  "Expert": "from-red-900/30 to-card",
+};
 
 export default function AlchemyPage() {
   const [search, setSearch] = useState("");
@@ -19,11 +27,13 @@ export default function AlchemyPage() {
   });
 
   return (
-    <div className="container mx-auto p-4 md:p-8 space-y-8 animate-in fade-in duration-500">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-4xl font-serif font-bold text-primary tracking-tight">Alchemy</h1>
-        <p className="text-muted-foreground text-lg">Master the art of potion brewing.</p>
-      </div>
+    <div className="container mx-auto p-4 md:p-8 space-y-6 animate-in fade-in duration-500">
+      <SectionHero
+        image="/images/heroes/alchemy.png"
+        title="Alchemy"
+        subtitle="Master the art of potion brewing in 1403 Bohemia."
+        overlay="side"
+      />
 
       <div className="flex flex-col sm:flex-row gap-4 items-center bg-card p-4 rounded-lg border border-border shadow-sm">
         <Input
@@ -69,21 +79,27 @@ export default function AlchemyPage() {
         ) : (
           potions?.map((potion) => (
             <Link key={potion.id} href={`/alchemy/${potion.id}`}>
-              <Card className="h-full hover-elevate border-border/50 bg-card/80 backdrop-blur-sm transition-all cursor-pointer group">
+              <Card className={`h-full hover-elevate border-border/50 transition-all cursor-pointer group overflow-hidden bg-gradient-to-b ${POTION_COLORS[potion.difficulty] ?? "from-card to-card"}`}>
                 <CardHeader className="pb-2 relative">
                   <div className="absolute top-4 right-4 z-10">
                     <FavoriteButton entityType="potion" entityId={potion.id} entityName={potion.name} />
                   </div>
-                  <CardTitle className="font-serif text-xl group-hover:text-primary transition-colors">
-                    {potion.name}
-                  </CardTitle>
-                  <DifficultyBadge level={potion.difficulty} className="w-fit" />
+                  <div className="flex items-start gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-lg flex-shrink-0">
+                      🧪
+                    </div>
+                    <div>
+                      <CardTitle className="font-serif text-xl group-hover:text-primary transition-colors">
+                        {potion.name}
+                      </CardTitle>
+                      <DifficultyBadge level={potion.difficulty} className="w-fit mt-1" />
+                    </div>
+                  </div>
                 </CardHeader>
                 <CardContent>
                   <p className="text-sm text-muted-foreground line-clamp-2 min-h-[40px]">
                     {potion.description}
                   </p>
-                  
                   <div className="flex flex-wrap gap-2 mt-4">
                     {potion.effects.slice(0, 2).map((effect, i) => (
                       <Badge key={i} variant="secondary" className="text-xs">

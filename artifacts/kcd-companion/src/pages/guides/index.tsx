@@ -47,25 +47,30 @@ export default function GuidesPage() {
 
   return (
     <div className="container mx-auto p-4 md:p-8 space-y-8 animate-in fade-in duration-500 pb-24">
-      {/* Header — styled like a manual cover */}
-      <div className="relative border border-border/60 rounded-xl overflow-hidden bg-card">
-        <div className="absolute inset-0 opacity-5 pointer-events-none"
-          style={{ backgroundImage: "repeating-linear-gradient(45deg, transparent, transparent 3px, rgba(200,146,42,0.5) 3px, rgba(200,146,42,0.5) 4px)" }}
+      {/* Hero image header */}
+      <div className="relative overflow-hidden rounded-xl border border-border/40 min-h-[220px] md:min-h-[280px]">
+        <img
+          src="/images/heroes/guides.png"
+          alt="Guides & Lore"
+          className="absolute inset-0 w-full h-full object-cover"
+          onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
         />
-        <div className="relative p-6 md:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <div>
+        <div className="absolute inset-0 bg-gradient-to-r from-background/95 via-background/75 to-background/20" />
+        <div className="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent" />
+        <div className="relative p-6 md:p-10 flex flex-col md:flex-row items-start md:items-end justify-between gap-6 h-full min-h-[220px] md:min-h-[280px]">
+          <div className="flex flex-col justify-end">
             <div className="flex items-center gap-3 mb-2">
-              <BookOpen className="h-6 w-6 text-primary" />
+              <BookOpen className="h-5 w-5 text-primary" />
               <span className="text-xs uppercase tracking-[0.3em] text-muted-foreground font-serif">Survival Manual</span>
             </div>
-            <h1 className="text-4xl md:text-5xl font-serif font-bold text-foreground tracking-tight leading-tight">
+            <h1 className="text-4xl md:text-5xl font-serif font-bold text-foreground tracking-tight leading-tight drop-shadow-sm">
               Guides &amp; Lore
             </h1>
-            <p className="text-muted-foreground mt-2 text-lg font-sans">
+            <p className="text-muted-foreground mt-2 text-base md:text-lg font-sans drop-shadow-sm">
               Hard-won knowledge for surviving 1403 Bohemia.
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 pb-1">
             {Object.entries(CATEGORY_META).map(([key, val]) => (
               <button
                 key={key}
@@ -73,7 +78,7 @@ export default function GuidesPage() {
                 className={`flex items-center gap-1 px-2.5 py-1 rounded-full border text-xs transition-all ${
                   category === key
                     ? val.color + " border-current"
-                    : "border-border/50 text-muted-foreground hover:border-border"
+                    : "border-border/60 text-muted-foreground hover:border-border bg-background/50 backdrop-blur-sm"
                 }`}
               >
                 {val.icon} {val.label}

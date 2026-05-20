@@ -1,0 +1,62 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "g_du2dZWu3NGuDW00giyQ"
+uri = "file://artifacts/kcd-companion/public/images/heroes/home.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "jQTUTH-0xpVB0OfkgeJDf"
+uri = "file://artifacts/kcd-companion/public/images/heroes/alchemy.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "1i0gQ-OOCrCq9s9TnBfgw"
+uri = "file://artifacts/kcd-companion/public/images/heroes/horses.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "_jdpESrCzit22yeTuRLBT"
+uri = "file://artifacts/kcd-companion/public/images/heroes/herbs.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "XhW5eeOQJ6YmH00SgSoh7"
+uri = "file://artifacts/kcd-companion/public/images/heroes/dice.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "y0vjShXRWJZ5WNk5HBJ35"
+uri = "file://artifacts/kcd-companion/public/images/heroes/npcs.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "R2LvM1h5dSwZVhtEt-P6J"
+uri = "file://artifacts/kcd-companion/public/images/heroes/map-bg.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "rZoRKnO9s7iOxf6iuiBhY"
+uri = "file://artifacts/kcd-companion/public/images/heroes/guides.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "geFziHp8CZ15NenUG6iUW"
+uri = "file://artifacts/kcd-companion/public/images/heroes/archery.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "W8h-dZTFqLsmfElZL9rtw"
+uri = "file://artifacts/kcd-companion/public/images/heroes/sidebar-logo.png"
+type = "image"
+title = "generated_image"
