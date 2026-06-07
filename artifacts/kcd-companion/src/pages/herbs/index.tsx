@@ -94,10 +94,11 @@ export default function HerbsPage() {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All Regions</SelectItem>
-            <SelectItem value="Rattay">Rattay</SelectItem>
-            <SelectItem value="Sasau">Sasau</SelectItem>
-            <SelectItem value="Talmberg">Talmberg</SelectItem>
-            <SelectItem value="Uzhitz">Uzhitz</SelectItem>
+            <SelectItem value="Trosky">Trosky Highlands</SelectItem>
+            <SelectItem value="Kuttenberg">Kuttenberg</SelectItem>
+            <SelectItem value="Bohdanec">Bohdaneč</SelectItem>
+            <SelectItem value="Highlands">Bohemian Highlands</SelectItem>
+            <SelectItem value="Elbe">Elbe Valley</SelectItem>
           </SelectContent>
         </Select>
       </div>

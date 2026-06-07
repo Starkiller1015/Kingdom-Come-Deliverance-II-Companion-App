@@ -41,11 +41,11 @@ export default function NpcsPage() {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All Locations</SelectItem>
-            <SelectItem value="Rattay">Rattay</SelectItem>
-            <SelectItem value="Sasau">Sasau</SelectItem>
-            <SelectItem value="Talmberg">Talmberg</SelectItem>
-            <SelectItem value="Uzhitz">Uzhitz</SelectItem>
-            <SelectItem value="Skalitz">Skalitz</SelectItem>
+            <SelectItem value="Trosky">Trosky</SelectItem>
+            <SelectItem value="Kuttenberg">Kuttenberg</SelectItem>
+            <SelectItem value="Bohdanec">Bohdaneč</SelectItem>
+            <SelectItem value="Zasmuky">Zásmuky</SelectItem>
+            <SelectItem value="Malesov">Malešov</SelectItem>
           </SelectContent>
         </Select>
       </div>

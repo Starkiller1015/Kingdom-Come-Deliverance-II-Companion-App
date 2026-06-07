@@ -1,13 +1,6 @@
 import { useState } from "react";
 
-const NPC_PORTRAITS: Record<string, string> = {
-  "Captain Bernard": "/images/npcs/captain-bernard.png",
-  "Theresa": "/images/npcs/theresa.png",
-  "Sir Radzig Kobyla": "/images/npcs/radzig.png",
-  "Miller Peshek": "/images/npcs/peshek.png",
-  "Peshek": "/images/npcs/peshek.png",
-  "Brother Nicodemus": "/images/npcs/nicodemus.png",
-};
+const NPC_PORTRAITS: Record<string, string> = {};
 
 function getAvatarColor(name: string): string {
   const colors = [

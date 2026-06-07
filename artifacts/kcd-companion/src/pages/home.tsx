@@ -8,13 +8,13 @@ import { useState } from "react";
 import { GlobalSearchDialog } from "@/components/GlobalSearchDialog";
 
 const sections = [
-  { href: "/alchemy", title: "Alchemy", description: "Potions, ingredients, and brewing steps", icon: FlaskConical, image: "/images/heroes/alchemy.png" },
-  { href: "/horses", title: "Horses", description: "Steeds, stats, and stable locations", icon: Zap, image: "/images/heroes/horses.png" },
-  { href: "/herbs", title: "Herbs", description: "Flora locations and properties", icon: Leaf, image: "/images/heroes/herbs.png" },
-  { href: "/dice", title: "Dice", description: "Loaded and special dice effects", icon: Dices, image: "/images/heroes/dice.png" },
-  { href: "/npcs", title: "NPCs", description: "Characters, locations, and roles", icon: Users, image: "/images/heroes/npcs.png" },
-  { href: "/map", title: "Map", description: "Interactive map of Bohemia", icon: MapIcon, image: "/images/heroes/map-bg.png" },
-  { href: "/guides", title: "Guides", description: "Tips and strategies for survival", icon: BookOpen, image: "/images/heroes/guides.png" },
+  { href: "/alchemy",  title: "Alchemy",  description: "Potions, ingredients, and brewing steps",  icon: FlaskConical, image: "/images/heroes/alchemy.png"  },
+  { href: "/horses",   title: "Horses",   description: "Mounts, bonding, and stable locations",    icon: Zap,          image: "/images/heroes/horses.png"   },
+  { href: "/herbs",    title: "Herbs",    description: "Flora, locations, and uses",               icon: Leaf,         image: "/images/heroes/herbs.png"    },
+  { href: "/dice",     title: "Dice",     description: "Loaded and special dice effects",          icon: Dices,        image: "/images/heroes/dice.png"     },
+  { href: "/npcs",     title: "NPCs",     description: "Characters, factions, and faces",          icon: Users,        image: "/images/heroes/npcs.png"     },
+  { href: "/map",      title: "Map",      description: "Interactive map of Bohemia & Kuttenberg",  icon: MapIcon,      image: "/images/heroes/map-bg.png"   },
+  { href: "/guides",   title: "Guides",   description: "Strategies and survival tips for KCD II", icon: BookOpen,     image: "/images/heroes/guides.png"   },
 ];
 
 const containerVariants = {
@@ -37,16 +37,16 @@ export default function HomePage() {
   return (
     <div className="max-w-6xl mx-auto space-y-8">
       {/* Hero Banner */}
-      <section className="relative overflow-hidden min-h-[340px] md:min-h-[420px] flex items-end">
+      <section className="relative overflow-hidden min-h-[340px] md:min-h-[440px] flex items-end">
         <img
           src="/images/heroes/home.png"
-          alt="Kingdom Come Deliverance"
+          alt="Kingdom Come: Deliverance II"
           className="absolute inset-0 w-full h-full object-cover"
           loading="eager"
           onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
         />
         <div className="absolute inset-0 bg-gradient-to-r from-background via-background/80 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-transparent to-background/20" />
+        <div className="absolute inset-0 bg-gradient-to-t from-background/95 via-transparent to-background/30" />
 
         <div className="relative z-10 p-6 md:p-12 pb-10 space-y-4 max-w-2xl">
           <div className="flex items-center gap-3 mb-2">
@@ -56,13 +56,13 @@ export default function HomePage() {
               className="w-12 h-12 rounded-lg object-cover border border-border/50 shadow-md"
               onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
             />
-            <span className="text-xs tracking-[0.3em] uppercase text-primary/80 font-sans">1403 Bohemia</span>
+            <span className="text-xs tracking-[0.3em] uppercase text-primary/80 font-sans">Kingdom Come: Deliverance II · 1403</span>
           </div>
           <h1 className="text-4xl md:text-6xl font-serif font-bold text-foreground tracking-tight drop-shadow">
-            The Bohemian<br className="hidden md:block" /> Field Guide
+            The Bohemian<br className="hidden md:block" /> Codex II
           </h1>
           <p className="text-lg md:text-xl text-muted-foreground">
-            A battle-worn codex of knowledge for surviving and thriving in 1403 Bohemia.
+            Your complete field guide to surviving Kuttenberg, the silver roads, and everything in between.
           </p>
           <div className="pt-2">
             <Button size="lg" className="gap-2" onClick={() => setSearchOpen(true)}>
@@ -78,10 +78,10 @@ export default function HomePage() {
         {stats && (
           <section className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {[
-              { value: stats.totalPotions, label: "Potions" },
+              { value: stats.totalPotions,       label: "Potions"     },
               { value: stats.totalIngredients || 0, label: "Ingredients" },
-              { value: 28, label: "Horses" },
-              { value: "150+", label: "Locations" },
+              { value: "15+",                    label: "Horses"      },
+              { value: "200+",                   label: "Locations"   },
             ].map(({ value, label }) => (
               <Card key={label} className="bg-card/50 border-border/50">
                 <CardContent className="p-4 text-center">
@@ -142,9 +142,7 @@ export default function HomePage() {
               <h2 className="text-2xl font-serif font-bold flex items-center gap-2">
                 <Star className="w-6 h-6 text-primary" /> Recent Favorites
               </h2>
-              <Link href="/favorites" className="text-sm text-primary hover:underline">
-                View All
-              </Link>
+              <Link href="/favorites" className="text-sm text-primary hover:underline">View All</Link>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
               {recentFavorites.map((fav) => (

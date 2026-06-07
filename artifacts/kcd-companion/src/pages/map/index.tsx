@@ -23,6 +23,9 @@ const ICON_MAP: Record<string, string> = {
   archery_range: "🏹",
   hunting_ground: "🦌",
   tournament: "⚔️",
+  mine: "⛏️",
+  church: "⛪",
+  camp: "🏕️",
 };
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -40,9 +43,12 @@ const CATEGORY_LABELS: Record<string, string> = {
   archery_range: "Archery Range",
   hunting_ground: "Hunting Ground",
   tournament: "Tournament",
+  mine: "Silver Mine",
+  church: "Church / Monastery",
+  camp: "Camp",
 };
 
-type SettlementType = "town" | "castle" | "village" | "ruins" | "farm" | "monastery";
+type SettlementType = "town" | "city" | "castle" | "village" | "ruins" | "farm" | "monastery";
 
 interface Settlement {
   id: string;
@@ -58,35 +64,110 @@ interface Settlement {
 }
 
 const SETTLEMENTS: Settlement[] = [
-  { id: "rattay", name: "Rattay", x: 42.5, y: 58.2, type: "town", danger: "Low", pop: "Large", services: ["Apothecary", "Armourer", "Tavern", "Bathhouse", "Combat Trainer"], fastTravel: true, description: "The main town of the region. Seat of Lord Radzig Kobyla and Captain Bernard. All essential services available." },
-  { id: "talmberg", name: "Talmberg", x: 28.3, y: 41.5, type: "castle", danger: "Low", pop: "Medium", services: ["Castle Keep", "Stables", "Smithy", "Inn"], fastTravel: true, description: "Castle of Sir Divish of Talmberg. Henry takes refuge here after the Skalitz massacre. Excellent vantage point for the region." },
-  { id: "sasau", name: "Sasau", x: 68.2, y: 35.8, type: "town", danger: "Low", pop: "Medium", services: ["Monastery", "Bathhouse", "Market", "Alchemy Bench"], fastTravel: true, description: "A working town surrounding the famous Benedictine monastery. Brother Nicodemus teaches alchemy here." },
-  { id: "skalitz", name: "Skalitz", x: 75.6, y: 22.4, type: "ruins", danger: "High", pop: "None (Bandits)", services: [], fastTravel: false, description: "Henry's ruined hometown. Razed by Sigismund's forces during the prologue. Bandits now occupy the ruins — several treasure chests hidden within." },
-  { id: "ledetchko", name: "Ledetchko", x: 33.7, y: 29.4, type: "village", danger: "Low", pop: "Small", services: ["Horse Trader", "Merchant"], fastTravel: true, description: "A quiet village in the north. Has a good horse trader and a general merchant. Peaceful area for early exploration." },
-  { id: "merhojed", name: "Merhojed", x: 72.1, y: 52.3, type: "village", danger: "Medium", pop: "Small", services: ["Horse Trader (Zora)"], fastTravel: true, description: "A farming village that becomes the centre of the plague questline. Home to Zora the horse trader — sells quality warhorses." },
-  { id: "uzhitz", name: "Uzhitz", x: 59.3, y: 44.1, type: "village", danger: "Low", pop: "Small", services: ["Stable", "Inn", "Church"], fastTravel: true, description: "Small village with a church and stable. Excellent herb-hunting in the surrounding forest. Quiet approach to eastern regions." },
-  { id: "neuhof", name: "Neuhof", x: 55.4, y: 48.7, type: "farm", danger: "Low", pop: "Small", services: ["Horse Stud Farm", "Stables", "Blacksmith"], fastTravel: true, description: "The finest horse breeding operation in Bohemia. Sells the best mounts — Epona, Rocinante, and Al-Buraq. Scene of an early main quest." },
-  { id: "pribyslavitz", name: "Pribyslavitz", x: 83.5, y: 31.2, type: "ruins", danger: "Very High", pop: "Bandits", services: [], fastTravel: false, description: "A ruined village occupied by heavily armed bandits. Key location for the Nest of Vipers main quest. Do not approach until ready for serious combat." },
-  { id: "monastery", name: "Monastery", x: 68.5, y: 36.8, type: "monastery", danger: "None", pop: "Monks", services: ["Alchemy Bench", "Hospital", "Library", "Confession"], fastTravel: false, description: "The Sasau Benedictine Monastery. Brother Nicodemus here teaches alchemy and is a key quest giver. Excellent alchemy bench — free with good standing." },
+  {
+    id: "kuttenberg", name: "Kuttenberg", x: 71.5, y: 48.2, type: "city",
+    danger: "Low", pop: "Very Large",
+    services: ["Armourer", "Apothecary", "Cathedral", "Bathhouse", "Silver Exchange", "Combat Trainer", "Alchemy Bench", "Tavern"],
+    fastTravel: true,
+    description: "The royal mining city of Kutná Hora — seat of wealth and silver in Bohemia. Home to St. Barbara's Cathedral and the Royal Mint. A labyrinth of politics, guilds, and buried treasure.",
+  },
+  {
+    id: "trosky", name: "Trosky Castle", x: 18.5, y: 21.8, type: "castle",
+    danger: "Low", pop: "Small",
+    services: ["Castle Keep", "Stables", "Armourer", "Tavern"],
+    fastTravel: true,
+    description: "Iconic twin-towered volcanic ruin and seat of Hans Capon. The two towers — Baba and Panna — overlook the entire Bohemian Highlands. Henry and Hans begin their journey here.",
+  },
+  {
+    id: "bohdanec", name: "Bohdaneč", x: 36.2, y: 36.8, type: "town",
+    danger: "Low", pop: "Medium",
+    services: ["Apothecary", "Smithy", "Inn", "Bathhouse", "Merchant", "Combat Trainer"],
+    fastTravel: true,
+    description: "A prosperous market town midway between Trosky and Kuttenberg. Sir Bernard trains here. Well-stocked shops and a busy weekly market.",
+  },
+  {
+    id: "caslavsky-dvur", name: "Čáslavský Dvůr", x: 46.8, y: 28.4, type: "farm",
+    danger: "Low", pop: "Small",
+    services: ["Horse Stud Farm", "Stables", "Smithy"],
+    fastTravel: true,
+    description: "Hans Capon's ancestral estate north of Bohdaneč. Finest horse breeding in the region — source of top-tier mounts. Henry visits frequently on Capon's business.",
+  },
+  {
+    id: "zasmuky", name: "Zásmuky", x: 51.3, y: 43.6, type: "village",
+    danger: "Low", pop: "Small",
+    services: ["Inn", "Merchant", "Church"],
+    fastTravel: true,
+    description: "A quiet village on the road to Kuttenberg. Good staging point for the journey east. The local inn serves excellent stew.",
+  },
+  {
+    id: "malesov", name: "Malešov", x: 58.4, y: 54.1, type: "village",
+    danger: "Medium", pop: "Small",
+    services: ["Blacksmith", "Horse Trader"],
+    fastTravel: true,
+    description: "Site of a fierce skirmish during the campaign. The village blacksmith deals in battle-salvaged equipment at fair prices. Hussite sympathies run quietly here.",
+  },
+  {
+    id: "semine", name: "Semine", x: 29.8, y: 49.5, type: "village",
+    danger: "Low", pop: "Small",
+    services: ["Inn", "Trader"],
+    fastTravel: true,
+    description: "Small village in the Bohemian highlands south of Trosky. Good herb-hunting in the surrounding oak forest. Peaceful area rarely troubled by bandits.",
+  },
+  {
+    id: "uhlire-janovice", name: "Uhlíře Janovice", x: 63.5, y: 36.2, type: "village",
+    danger: "Low", pop: "Small",
+    services: ["Church", "Stable", "Inn"],
+    fastTravel: true,
+    description: "A charcoal-burners' village on the road to Kuttenberg. The church has an excellent herb garden. A good rest stop before the city.",
+  },
+  {
+    id: "kolin", name: "Kolín", x: 82.5, y: 28.3, type: "town",
+    danger: "Low", pop: "Large",
+    services: ["Market", "Apothecary", "Armourer", "Horse Trader", "Tavern"],
+    fastTravel: true,
+    description: "A major river town on the Elbe. Important trade hub for goods moving between Kuttenberg and Prague. Busy docks and competitive merchants.",
+  },
+  {
+    id: "skrivan", name: "Skřivaň", x: 65.2, y: 62.4, type: "farm",
+    danger: "Low", pop: "Very Small",
+    services: ["Stable"],
+    fastTravel: false,
+    description: "A remote farmstead south of Kuttenberg, used as a discreet meeting place by couriers and scouts. Small stable keeps fast horses.",
+  },
+  {
+    id: "monastery-sedlec", name: "Sedlec Monastery", x: 74.8, y: 39.5, type: "monastery",
+    danger: "None", pop: "Monks",
+    services: ["Alchemy Bench", "Hospital", "Library", "Confession", "Herbalist"],
+    fastTravel: false,
+    description: "The Cistercian monastery north of Kuttenberg, famous for its bone ossuary. Master Gregor teaches advanced alchemy here. The herb garden is exceptional.",
+  },
+  {
+    id: "highland-camp", name: "Bandit Camp", x: 24.5, y: 58.2, type: "ruins",
+    danger: "Very High", pop: "Bandits",
+    services: [],
+    fastTravel: false,
+    description: "A fortified bandit encampment in the highland forest south of Trosky. Well-armed mercenaries — approach with a full party or at night with stealth.",
+  },
 ];
 
 const REGIONS = [
-  { name: "Rattay District", x: 32, y: 72, rotate: -5 },
-  { name: "Talmberg Highlands", x: 15, y: 32, rotate: -8 },
-  { name: "Sasau Valley", x: 58, y: 22, rotate: 3 },
-  { name: "Eastern Borderlands", x: 72, y: 15, rotate: 5 },
-  { name: "Neuhof Plains", x: 52, y: 60, rotate: -3 },
+  { name: "Trosky Highlands",     x: 12,  y: 42,  rotate: -8 },
+  { name: "Bohemian Midlands",    x: 40,  y: 65,  rotate: -4 },
+  { name: "Kuttenberg District",  x: 68,  y: 72,  rotate: 3  },
+  { name: "Elbe Valley",          x: 55,  y: 12,  rotate: 0  },
+  { name: "Czech-Moravian Border",x: 85,  y: 65,  rotate: 5  },
 ];
 
 const DANGER_COLORS: Record<string, string> = {
-  "None": "text-emerald-500",
-  "Low": "text-green-500",
-  "Medium": "text-yellow-500",
-  "High": "text-orange-500",
+  "None":      "text-emerald-500",
+  "Low":       "text-green-500",
+  "Medium":    "text-yellow-500",
+  "High":      "text-orange-500",
   "Very High": "text-red-500",
 };
 
 const SETTLEMENT_SIZES: Record<SettlementType, { dot: string; label: string; ring: string }> = {
+  city:      { dot: "w-5 h-5 bg-amber-400 border-2 border-amber-200", label: "text-base font-bold", ring: "ring-2 ring-amber-400/40" },
   town:      { dot: "w-4 h-4 bg-amber-500 border-2 border-amber-300", label: "text-sm font-bold", ring: "ring-2 ring-amber-400/30" },
   castle:    { dot: "w-4 h-4 bg-orange-600 border-2 border-orange-300 rotate-45", label: "text-sm font-bold", ring: "ring-2 ring-orange-500/30" },
   village:   { dot: "w-3 h-3 bg-stone-400 border border-stone-200", label: "text-xs font-semibold", ring: "" },
@@ -226,6 +307,7 @@ export default function MapPage() {
       <div className="absolute top-3 left-3 z-30 w-52 bg-card/96 backdrop-blur-sm border border-border rounded-lg shadow-2xl overflow-hidden hidden md:block">
         <div className="bg-primary/10 border-b border-border px-3 py-2.5">
           <h3 className="font-serif font-bold text-base tracking-wide">Map Legend</h3>
+          <p className="text-[10px] text-muted-foreground mt-0.5">Kingdom Come: Deliverance II</p>
         </div>
 
         {/* Search */}
@@ -253,7 +335,7 @@ export default function MapPage() {
         </div>
 
         {/* Category Filters */}
-        <div className="px-3 py-2 max-h-[45vh] overflow-y-auto">
+        <div className="px-3 py-2 max-h-[40vh] overflow-y-auto">
           <p className="text-[10px] uppercase tracking-widest text-muted-foreground mb-2">Markers</p>
           <div className="space-y-1.5">
             {allCategories.map(cat => {
@@ -280,7 +362,7 @@ export default function MapPage() {
         <div className="px-3 py-2 border-t border-border/40">
           <p className="text-[10px] uppercase tracking-widest text-muted-foreground mb-1.5">Settlements</p>
           <div className="grid grid-cols-2 gap-x-2 gap-y-1">
-            {(["town","castle","village","ruins","farm","monastery"] as SettlementType[]).map(t => (
+            {(["city","town","castle","village","ruins","farm","monastery"] as SettlementType[]).map(t => (
               <div key={t} className="flex items-center gap-1.5">
                 <div className={`${SETTLEMENT_SIZES[t].dot} rounded-sm flex-shrink-0`} style={{ width: 10, height: 10 }} />
                 <span className="text-[10px] capitalize text-muted-foreground">{t}</span>
@@ -317,16 +399,17 @@ export default function MapPage() {
             onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
           />
 
-          {/* Terrain Background */}
+          {/* Terrain Background — KCD2 palette: highlands NW, farmland centre, city/river E */}
           <div
             className="absolute inset-0"
             style={{
               background: `
-                radial-gradient(ellipse 55% 35% at 28% 38%, rgba(40,75,35,0.28) 0%, transparent 100%),
-                radial-gradient(ellipse 45% 40% at 72% 30%, rgba(35,70,30,0.25) 0%, transparent 100%),
-                radial-gradient(ellipse 80% 20% at 50% 8%, rgba(90,75,55,0.45) 0%, transparent 100%),
-                radial-gradient(ellipse 70% 55% at 50% 62%, rgba(165,148,95,0.12) 0%, transparent 100%),
-                radial-gradient(ellipse 30% 25% at 85% 25%, rgba(90,75,55,0.35) 0%, transparent 100%),
+                radial-gradient(ellipse 40% 35% at 18% 25%, rgba(60,90,50,0.32) 0%, transparent 100%),
+                radial-gradient(ellipse 35% 30% at 12% 55%, rgba(50,75,40,0.28) 0%, transparent 100%),
+                radial-gradient(ellipse 55% 40% at 45% 50%, rgba(165,148,95,0.10) 0%, transparent 100%),
+                radial-gradient(ellipse 45% 35% at 72% 48%, rgba(140,120,75,0.15) 0%, transparent 100%),
+                radial-gradient(ellipse 70% 15% at 55% 8%,  rgba(80,120,170,0.22) 0%, transparent 100%),
+                radial-gradient(ellipse 30% 20% at 82% 28%, rgba(90,130,180,0.18) 0%, transparent 100%),
                 hsl(30 18% 13%)
               `,
             }}
@@ -337,59 +420,81 @@ export default function MapPage() {
             className="absolute inset-0 pointer-events-none"
             style={{
               backgroundImage: `
-                linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px)
+                linear-gradient(to right, rgba(255,255,255,0.035) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255,255,255,0.035) 1px, transparent 1px)
               `,
               backgroundSize: "80px 80px",
             }}
           />
 
-          {/* SVG layer: rivers + terrain contours */}
+          {/* SVG layer: rivers, roads, terrain */}
           <svg
             className="absolute inset-0 w-full h-full pointer-events-none"
             viewBox="0 0 100 100"
             preserveAspectRatio="none"
           >
-            {/* Sázava River — main river flowing roughly NW to SE */}
+            {/* Elbe (Labe) — major river flowing W to E across the north */}
             <path
-              d="M 28 10 C 32 20, 35 30, 38 42 C 40 50, 42 56, 43 62 C 44 68, 46 75, 50 82"
-              stroke="rgba(80,130,200,0.45)"
-              strokeWidth="0.6"
+              d="M 5 18 C 15 16, 28 14, 40 15 C 52 16, 62 17, 72 19 C 80 21, 88 24, 95 22"
+              stroke="rgba(80,130,200,0.50)"
+              strokeWidth="0.8"
               fill="none"
               strokeLinecap="round"
             />
-            {/* Rattay tributary */}
+            <text fontSize="1.7" fill="rgba(100,160,220,0.55)" fontStyle="italic">
+              <textPath href="#elbe-path" startOffset="30%">Labe (Elbe)</textPath>
+            </text>
+            <path id="elbe-path" d="M 5 18 C 15 16, 28 14, 40 15 C 52 16, 62 17, 72 19 C 80 21, 88 24, 95 22" fill="none" />
+
+            {/* Vrchlice river — flows through Kuttenberg N to S */}
             <path
-              d="M 43 62 C 46 62, 52 63, 58 61"
-              stroke="rgba(80,130,200,0.35)"
+              d="M 72 19 C 72 28, 71 38, 71 48 C 71 55, 71.5 62, 72 70"
+              stroke="rgba(80,130,200,0.38)"
+              strokeWidth="0.45"
+              fill="none"
+              strokeLinecap="round"
+            />
+            <text fontSize="1.4" fill="rgba(100,160,220,0.45)" fontStyle="italic">
+              <textPath href="#vrchlice-path" startOffset="15%">Vrchlice</textPath>
+            </text>
+            <path id="vrchlice-path" d="M 72 19 C 72 28, 71 38, 71 48 C 71 55, 71.5 62, 72 70" fill="none" />
+
+            {/* Doubrava river — west of Kuttenberg */}
+            <path
+              d="M 58 14 C 58 22, 57 32, 56 42 C 55 52, 55 60, 56 70"
+              stroke="rgba(80,130,200,0.30)"
               strokeWidth="0.35"
               fill="none"
               strokeLinecap="round"
             />
-            {/* River label */}
-            <text
-              fontSize="1.6"
-              fill="rgba(100,160,220,0.55)"
-              fontStyle="italic"
-            >
-              <textPath href="#sazava-path" startOffset="20%">Sázava</textPath>
-            </text>
-            <path id="sazava-path" d="M 28 10 C 32 20, 35 30, 38 42 C 40 50, 42 56, 43 62 C 44 68, 46 75, 50 82" fill="none" />
 
-            {/* Northern mountain range marks */}
-            <path d="M 60 8 L 63 4 L 66 8" stroke="rgba(200,180,140,0.3)" strokeWidth="0.4" fill="rgba(200,180,140,0.08)" />
-            <path d="M 65 7 L 68 3 L 71 7" stroke="rgba(200,180,140,0.3)" strokeWidth="0.4" fill="rgba(200,180,140,0.08)" />
-            <path d="M 70 9 L 73 5 L 76 9" stroke="rgba(200,180,140,0.3)" strokeWidth="0.4" fill="rgba(200,180,140,0.08)" />
-            <path d="M 75 8 L 78 4 L 81 8" stroke="rgba(200,180,140,0.3)" strokeWidth="0.4" fill="rgba(200,180,140,0.08)" />
+            {/* Highland mountain marks — NW near Trosky */}
+            <path d="M 8  18 L 11 12 L 14 18" stroke="rgba(200,180,140,0.32)" strokeWidth="0.4" fill="rgba(200,180,140,0.08)" />
+            <path d="M 13 16 L 16 10 L 19 16" stroke="rgba(200,180,140,0.32)" strokeWidth="0.4" fill="rgba(200,180,140,0.08)" />
+            <path d="M 6  25 L 9  19 L 12 25" stroke="rgba(200,180,140,0.28)" strokeWidth="0.4" fill="rgba(200,180,140,0.07)" />
 
-            {/* Forest dots — Talmberg forest */}
-            {[[24,36],[22,39],[26,34],[23,43],[27,40]].map(([fx,fy],i) => (
-              <circle key={i} cx={fx} cy={fy} r="1.2" fill="rgba(40,80,35,0.35)" />
+            {/* Forest dots — Trosky highland forest */}
+            {[[14,35],[12,40],[16,38],[10,45],[18,42],[14,48]].map(([fx,fy],i) => (
+              <circle key={`tf${i}`} cx={fx} cy={fy} r="1.3" fill="rgba(40,80,35,0.38)" />
             ))}
-            {/* Forest dots — Sasau forest */}
-            {[[64,28],[62,32],[66,30],[65,26],[68,32]].map(([fx,fy],i) => (
-              <circle key={i} cx={fx} cy={fy} r="1.1" fill="rgba(40,80,35,0.3)" />
+            {/* Forest dots — south of Bohdaneč */}
+            {[[32,52],[30,56],[35,54],[28,60],[33,60]].map(([fx,fy],i) => (
+              <circle key={`bf${i}`} cx={fx} cy={fy} r="1.1" fill="rgba(40,80,35,0.30)" />
             ))}
+            {/* Forest dots — Highlands south */}
+            {[[20,65],[24,68],[18,72],[22,74]].map(([fx,fy],i) => (
+              <circle key={`hf${i}`} cx={fx} cy={fy} r="1.2" fill="rgba(40,80,35,0.28)" />
+            ))}
+
+            {/* Road: Trosky → Bohdaneč → Kuttenberg (dashed) */}
+            <path
+              d="M 18 22 C 25 28, 30 32, 36 37 C 42 42, 48 44, 56 46 C 63 47, 67 47, 71 48"
+              stroke="rgba(200,170,100,0.20)"
+              strokeWidth="0.5"
+              fill="none"
+              strokeDasharray="2,2"
+              strokeLinecap="round"
+            />
           </svg>
 
           {/* Region labels — large faint background text */}
@@ -405,18 +510,14 @@ export default function MapPage() {
             >
               <span
                 className="font-serif text-2xl tracking-[0.35em] uppercase whitespace-nowrap select-none"
-                style={{
-                  color: "rgba(200,180,130,0.14)",
-                  letterSpacing: "0.4em",
-                  textShadow: "none",
-                }}
+                style={{ color: "rgba(200,180,130,0.13)", letterSpacing: "0.4em" }}
               >
                 {r.name}
               </span>
             </div>
           ))}
 
-          {/* Settlement markers with labels */}
+          {/* Settlement markers */}
           {showSettlements && SETTLEMENTS.map(s => (
             <SettlementMarker key={s.id} s={s} />
           ))}
@@ -464,31 +565,12 @@ export default function MapPage() {
 
       {/* Zoom Controls */}
       <div className="absolute bottom-6 right-6 flex flex-col gap-2 z-20">
-        <Button
-          variant="secondary"
-          size="icon"
-          className="h-10 w-10 shadow-lg border-border text-lg font-bold"
-          onClick={() => setScale(s => Math.min(s + 0.25, 4))}
-          title="Zoom in"
-        >
-          +
-        </Button>
-        <Button
-          variant="secondary"
-          size="icon"
-          className="h-10 w-10 shadow-lg border-border text-lg font-bold"
-          onClick={() => setScale(s => Math.max(s - 0.25, 0.4))}
-          title="Zoom out"
-        >
-          −
-        </Button>
-        <Button
-          variant="secondary"
-          size="icon"
-          className="h-10 w-10 shadow-lg border-border mt-1"
-          title="Reset view"
-          onClick={() => { setScale(1); setPanning({ x: 0, y: 0 }); }}
-        >
+        <Button variant="secondary" size="icon" className="h-10 w-10 shadow-lg border-border text-lg font-bold"
+          onClick={() => setScale(s => Math.min(s + 0.25, 4))} title="Zoom in">+</Button>
+        <Button variant="secondary" size="icon" className="h-10 w-10 shadow-lg border-border text-lg font-bold"
+          onClick={() => setScale(s => Math.max(s - 0.25, 0.4))} title="Zoom out">−</Button>
+        <Button variant="secondary" size="icon" className="h-10 w-10 shadow-lg border-border mt-1" title="Reset view"
+          onClick={() => { setScale(1); setPanning({ x: 0, y: 0 }); }}>
           <Target className="h-4 w-4" />
         </Button>
       </div>
