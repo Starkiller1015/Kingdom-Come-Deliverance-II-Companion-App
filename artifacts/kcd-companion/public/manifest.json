@@ -1,21 +1,96 @@
 {
-  "name": "KCD Codex",
-  "short_name": "Codex",
-  "description": "Kingdom Come: Deliverance Companion App",
+  "name": "KCD Codex — KCD2 Companion",
+  "short_name": "KCD Codex",
+  "description": "Your complete field guide to Kingdom Come: Deliverance II — alchemy, herbs, horses, NPCs, dice, map, and guides.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#1A1612",
   "theme_color": "#C8922A",
+  "lang": "en",
+  "categories": ["games", "entertainment", "reference"],
   "icons": [
     {
-      "src": "/favicon.svg",
-      "sizes": "192x192",
-      "type": "image/svg+xml"
+      "src": "/icons/icon-72.png",
+      "sizes": "72x72",
+      "type": "image/png"
     },
     {
-      "src": "/favicon.svg",
+      "src": "/icons/icon-96.png",
+      "sizes": "96x96",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-128.png",
+      "sizes": "128x128",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-144.png",
+      "sizes": "144x144",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-152.png",
+      "sizes": "152x152",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-384.png",
+      "sizes": "384x384",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512.png",
       "sizes": "512x512",
-      "type": "image/svg+xml"
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Alchemy",
+      "short_name": "Alchemy",
+      "description": "Browse KCD2 potions and recipes",
+      "url": "/alchemy",
+      "icons": [{ "src": "/icons/icon-96.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "Map",
+      "short_name": "Map",
+      "description": "Interactive map of Bohemia & Kuttenberg",
+      "url": "/map",
+      "icons": [{ "src": "/icons/icon-96.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "NPCs",
+      "short_name": "NPCs",
+      "description": "Characters and factions",
+      "url": "/npcs",
+      "icons": [{ "src": "/icons/icon-96.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "Guides",
+      "short_name": "Guides",
+      "description": "Survival guides and tips",
+      "url": "/guides",
+      "icons": [{ "src": "/icons/icon-96.png", "sizes": "96x96" }]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/opengraph.jpg",
+      "sizes": "1200x630",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "KCD Codex — The Bohemian Codex II"
     }
   ]
 }
