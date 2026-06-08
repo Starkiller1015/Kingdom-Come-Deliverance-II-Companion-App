@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { useListMapMarkers, useAddFavorite, getListFavoritesQueryKey } from "@workspace/api-client-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
-import { Star, Shield, Zap, ShoppingBag, MapPin, Target } from "lucide-react";
+import { Star, Shield, Zap, ShoppingBag, MapPin, Target, Plus, Minus } from "lucide-react";
+import kcdMapBg from "@assets/IMG_0095_1780882028088.webp";
 
 const ICON_MAP: Record<string, string> = {
   treasure: "💰",
@@ -151,11 +152,11 @@ const SETTLEMENTS: Settlement[] = [
 ];
 
 const REGIONS = [
-  { name: "Trosky Highlands",     x: 12,  y: 42,  rotate: -8 },
-  { name: "Bohemian Midlands",    x: 40,  y: 65,  rotate: -4 },
-  { name: "Kuttenberg District",  x: 68,  y: 72,  rotate: 3  },
-  { name: "Elbe Valley",          x: 55,  y: 12,  rotate: 0  },
-  { name: "Czech-Moravian Border",x: 85,  y: 65,  rotate: 5  },
+  { name: "Trosky Highlands",      x: 12,  y: 42,  rotate: -8 },
+  { name: "Bohemian Midlands",     x: 40,  y: 65,  rotate: -4 },
+  { name: "Kuttenberg District",   x: 68,  y: 72,  rotate: 3  },
+  { name: "Elbe Valley",           x: 55,  y: 12,  rotate: 0  },
+  { name: "Czech-Moravian Border", x: 85,  y: 65,  rotate: 5  },
 ];
 
 const DANGER_COLORS: Record<string, string> = {
@@ -176,7 +177,7 @@ const SETTLEMENT_SIZES: Record<SettlementType, { dot: string; label: string; rin
   monastery: { dot: "w-3 h-3 bg-purple-600 border border-purple-300", label: "text-xs font-semibold", ring: "" },
 };
 
-function SettlementMarker({ s }: { s: Settlement }) {
+function SettlementMarker({ s, onPointerDown }: { s: Settlement; onPointerDown: (e: React.PointerEvent) => void }) {
   const sizes = SETTLEMENT_SIZES[s.type];
   const dangerColor = DANGER_COLORS[s.danger] || "text-muted-foreground";
 
@@ -187,11 +188,12 @@ function SettlementMarker({ s }: { s: Settlement }) {
           className="absolute flex flex-col items-center group z-20 cursor-pointer"
           style={{ left: `${s.x}%`, top: `${s.y}%`, transform: "translate(-50%, -50%)" }}
           title={s.name}
+          onPointerDown={onPointerDown}
         >
           <div className={`${sizes.dot} ${sizes.ring} rounded-sm group-hover:scale-125 transition-transform shadow-lg`} />
           <span
-            className={`font-serif ${sizes.label} text-foreground/90 group-hover:text-primary transition-colors whitespace-nowrap mt-1 drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)] tracking-wide`}
-            style={{ textShadow: "0 1px 4px rgba(0,0,0,0.9), 0 0 8px rgba(0,0,0,0.8)" }}
+            className={`font-serif ${sizes.label} text-white group-hover:text-amber-300 transition-colors whitespace-nowrap mt-1 tracking-wide`}
+            style={{ textShadow: "0 1px 4px rgba(0,0,0,0.95), 0 0 10px rgba(0,0,0,1)" }}
           >
             {s.name}
           </span>
@@ -245,15 +247,126 @@ export default function MapPage() {
   const [activeCategories, setActiveCategories] = useState<Set<string>>(new Set(Object.keys(ICON_MAP)));
   const [showSettlements, setShowSettlements] = useState(true);
   const [showRegions, setShowRegions] = useState(true);
-  const [scale, setScale] = useState(1);
-  const [panning, setPanning] = useState({ x: 0, y: 0 });
-  const [isDragging, setIsDragging] = useState(false);
-  const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const [searchQuery, setSearchQuery] = useState("");
+  const [scaleState, setScaleState] = useState(1);
 
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const addFavorite = useAddFavorite();
+
+  // --- Smooth drag/zoom via refs (no re-render during pan) ---
+  const containerRef = useRef<HTMLDivElement>(null);
+  const innerRef = useRef<HTMLDivElement>(null);
+  const panRef = useRef({ x: 0, y: 0 });
+  const scaleRef = useRef(1);
+  const isDragging = useRef(false);
+  const hasMoved = useRef(false);
+  const lastPointer = useRef({ x: 0, y: 0 });
+  // touch pinch
+  const lastTouchDist = useRef<number | null>(null);
+
+  const applyTransform = useCallback((x: number, y: number, s: number) => {
+    if (innerRef.current) {
+      innerRef.current.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
+    }
+  }, []);
+
+  const resetView = useCallback(() => {
+    panRef.current = { x: 0, y: 0 };
+    scaleRef.current = 1;
+    applyTransform(0, 0, 1);
+    setScaleState(1);
+  }, [applyTransform]);
+
+  const zoom = useCallback((delta: number, originX?: number, originY?: number) => {
+    const container = containerRef.current;
+    if (!container) return;
+    const rect = container.getBoundingClientRect();
+    const ox = originX ?? rect.width / 2;
+    const oy = originY ?? rect.height / 2;
+
+    const oldScale = scaleRef.current;
+    const newScale = Math.min(Math.max(0.3, oldScale * delta), 5);
+    const ratio = newScale / oldScale;
+
+    const newPanX = ox - ratio * (ox - panRef.current.x);
+    const newPanY = oy - ratio * (oy - panRef.current.y);
+
+    panRef.current = { x: newPanX, y: newPanY };
+    scaleRef.current = newScale;
+    applyTransform(newPanX, newPanY, newScale);
+    setScaleState(newScale);
+  }, [applyTransform]);
+
+  // Wheel zoom (non-passive)
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const rect = el.getBoundingClientRect();
+      const factor = 1 - e.deltaY * 0.001;
+      zoom(factor, e.clientX - rect.left, e.clientY - rect.top);
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, [zoom]);
+
+  // Pointer drag
+  const onPointerDown = useCallback((e: React.PointerEvent, fromMarker = false) => {
+    if (e.button !== 0) return;
+    // If clicking a marker, only start drag if we detect movement
+    isDragging.current = true;
+    hasMoved.current = false;
+    lastPointer.current = { x: e.clientX, y: e.clientY };
+    if (!fromMarker) {
+      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    }
+  }, []);
+
+  const onPointerMove = useCallback((e: React.PointerEvent) => {
+    if (!isDragging.current) return;
+    const dx = e.clientX - lastPointer.current.x;
+    const dy = e.clientY - lastPointer.current.y;
+    if (!hasMoved.current && Math.abs(dx) + Math.abs(dy) > 4) hasMoved.current = true;
+    if (hasMoved.current) {
+      panRef.current = { x: panRef.current.x + dx, y: panRef.current.y + dy };
+      applyTransform(panRef.current.x, panRef.current.y, scaleRef.current);
+    }
+    lastPointer.current = { x: e.clientX, y: e.clientY };
+  }, [applyTransform]);
+
+  const onPointerUp = useCallback(() => {
+    isDragging.current = false;
+  }, []);
+
+  // Touch pinch-to-zoom
+  const onTouchStart = useCallback((e: React.TouchEvent) => {
+    if (e.touches.length === 2) {
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      lastTouchDist.current = Math.hypot(dx, dy);
+    }
+  }, []);
+
+  const onTouchMove = useCallback((e: React.TouchEvent) => {
+    if (e.touches.length === 2 && lastTouchDist.current !== null) {
+      e.preventDefault();
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      const dist = Math.hypot(dx, dy);
+      const factor = dist / lastTouchDist.current;
+      const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+      const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+      const rect = containerRef.current?.getBoundingClientRect();
+      if (rect) zoom(factor, midX - rect.left, midY - rect.top);
+      lastTouchDist.current = dist;
+    }
+  }, [zoom]);
+
+  const onTouchEnd = useCallback(() => {
+    lastTouchDist.current = null;
+  }, []);
 
   const toggleCategory = (cat: string) => {
     setActiveCategories(prev => {
@@ -261,24 +374,6 @@ export default function MapPage() {
       if (next.has(cat)) next.delete(cat); else next.add(cat);
       return next;
     });
-  };
-
-  const handleMouseDown = (e: React.MouseEvent) => {
-    if ((e.target as HTMLElement).closest("[data-popover-trigger]")) return;
-    setIsDragging(true);
-    setDragStart({ x: e.clientX - panning.x, y: e.clientY - panning.y });
-  };
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (!isDragging) return;
-    setPanning({ x: e.clientX - dragStart.x, y: e.clientY - dragStart.y });
-  };
-
-  const handleMouseUp = () => setIsDragging(false);
-
-  const handleWheel = (e: React.WheelEvent) => {
-    e.preventDefault();
-    setScale(s => Math.min(Math.max(0.4, s - e.deltaY * 0.001), 4));
   };
 
   const handleSaveFavorite = (marker: { id: number; name: string }) => {
@@ -299,6 +394,8 @@ export default function MapPage() {
     if (searchQuery.length > 1 && !m.name.toLowerCase().includes(searchQuery.toLowerCase())) return false;
     return true;
   });
+
+  const isDraggingState = isDragging.current;
 
   return (
     <div className="flex h-[calc(100vh-4rem)] md:h-screen w-full overflow-hidden relative select-none">
@@ -374,130 +471,64 @@ export default function MapPage() {
 
       {/* Main Map Canvas */}
       <div
-        className={`w-full h-full ${isDragging ? "cursor-grabbing" : "cursor-grab"}`}
-        onMouseDown={handleMouseDown}
-        onMouseMove={handleMouseMove}
-        onMouseUp={handleMouseUp}
-        onMouseLeave={handleMouseUp}
-        onWheel={handleWheel}
+        ref={containerRef}
+        className="w-full h-full overflow-hidden"
+        style={{ cursor: isDraggingState ? "grabbing" : "grab", background: "#2a2820" }}
+        onPointerDown={(e) => onPointerDown(e)}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerLeave={onPointerUp}
+        onTouchStart={onTouchStart}
+        onTouchMove={onTouchMove}
+        onTouchEnd={onTouchEnd}
       >
+        {/* Inner transform layer — transformOrigin: 0 0 for correct zoom-to-cursor */}
         <div
-          className="absolute inset-0 will-change-transform"
+          ref={innerRef}
+          className="absolute will-change-transform"
           style={{
-            transform: `translate(${panning.x}px, ${panning.y}px) scale(${scale})`,
-            transformOrigin: "center center",
-            transition: isDragging ? "none" : "transform 0.05s ease-out",
+            transformOrigin: "0 0",
+            transform: "translate(0px, 0px) scale(1)",
+            width: "100%",
+            height: "100%",
           }}
         >
-          {/* Parchment map background image */}
+          {/* KCD2 Map background image */}
           <img
-            src="/images/heroes/map-bg.png"
-            alt=""
+            src={kcdMapBg}
+            alt="Map of Bohemia"
             aria-hidden="true"
+            draggable={false}
             className="absolute inset-0 w-full h-full object-cover pointer-events-none"
-            style={{ opacity: 0.18 }}
-            onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
+            style={{ opacity: 0.88 }}
           />
 
-          {/* Terrain Background — KCD2 palette: highlands NW, farmland centre, city/river E */}
-          <div
-            className="absolute inset-0"
-            style={{
-              background: `
-                radial-gradient(ellipse 40% 35% at 18% 25%, rgba(60,90,50,0.32) 0%, transparent 100%),
-                radial-gradient(ellipse 35% 30% at 12% 55%, rgba(50,75,40,0.28) 0%, transparent 100%),
-                radial-gradient(ellipse 55% 40% at 45% 50%, rgba(165,148,95,0.10) 0%, transparent 100%),
-                radial-gradient(ellipse 45% 35% at 72% 48%, rgba(140,120,75,0.15) 0%, transparent 100%),
-                radial-gradient(ellipse 70% 15% at 55% 8%,  rgba(80,120,170,0.22) 0%, transparent 100%),
-                radial-gradient(ellipse 30% 20% at 82% 28%, rgba(90,130,180,0.18) 0%, transparent 100%),
-                hsl(30 18% 13%)
-              `,
-            }}
-          />
-
-          {/* Grid overlay */}
+          {/* Dark vignette around edges */}
           <div
             className="absolute inset-0 pointer-events-none"
             style={{
-              backgroundImage: `
-                linear-gradient(to right, rgba(255,255,255,0.035) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(255,255,255,0.035) 1px, transparent 1px)
-              `,
-              backgroundSize: "80px 80px",
+              background: "radial-gradient(ellipse 90% 85% at 50% 50%, transparent 60%, rgba(0,0,0,0.55) 100%)",
             }}
           />
 
-          {/* SVG layer: rivers, roads, terrain */}
+          {/* SVG layer: settlement labels and roads — kept subtle over the real map */}
           <svg
             className="absolute inset-0 w-full h-full pointer-events-none"
             viewBox="0 0 100 100"
             preserveAspectRatio="none"
           >
-            {/* Elbe (Labe) — major river flowing W to E across the north */}
-            <path
-              d="M 5 18 C 15 16, 28 14, 40 15 C 52 16, 62 17, 72 19 C 80 21, 88 24, 95 22"
-              stroke="rgba(80,130,200,0.50)"
-              strokeWidth="0.8"
-              fill="none"
-              strokeLinecap="round"
-            />
-            <text fontSize="1.7" fill="rgba(100,160,220,0.55)" fontStyle="italic">
-              <textPath href="#elbe-path" startOffset="30%">Labe (Elbe)</textPath>
-            </text>
-            <path id="elbe-path" d="M 5 18 C 15 16, 28 14, 40 15 C 52 16, 62 17, 72 19 C 80 21, 88 24, 95 22" fill="none" />
-
-            {/* Vrchlice river — flows through Kuttenberg N to S */}
-            <path
-              d="M 72 19 C 72 28, 71 38, 71 48 C 71 55, 71.5 62, 72 70"
-              stroke="rgba(80,130,200,0.38)"
-              strokeWidth="0.45"
-              fill="none"
-              strokeLinecap="round"
-            />
-            <text fontSize="1.4" fill="rgba(100,160,220,0.45)" fontStyle="italic">
-              <textPath href="#vrchlice-path" startOffset="15%">Vrchlice</textPath>
-            </text>
-            <path id="vrchlice-path" d="M 72 19 C 72 28, 71 38, 71 48 C 71 55, 71.5 62, 72 70" fill="none" />
-
-            {/* Doubrava river — west of Kuttenberg */}
-            <path
-              d="M 58 14 C 58 22, 57 32, 56 42 C 55 52, 55 60, 56 70"
-              stroke="rgba(80,130,200,0.30)"
-              strokeWidth="0.35"
-              fill="none"
-              strokeLinecap="round"
-            />
-
-            {/* Highland mountain marks — NW near Trosky */}
-            <path d="M 8  18 L 11 12 L 14 18" stroke="rgba(200,180,140,0.32)" strokeWidth="0.4" fill="rgba(200,180,140,0.08)" />
-            <path d="M 13 16 L 16 10 L 19 16" stroke="rgba(200,180,140,0.32)" strokeWidth="0.4" fill="rgba(200,180,140,0.08)" />
-            <path d="M 6  25 L 9  19 L 12 25" stroke="rgba(200,180,140,0.28)" strokeWidth="0.4" fill="rgba(200,180,140,0.07)" />
-
-            {/* Forest dots — Trosky highland forest */}
-            {[[14,35],[12,40],[16,38],[10,45],[18,42],[14,48]].map(([fx,fy],i) => (
-              <circle key={`tf${i}`} cx={fx} cy={fy} r="1.3" fill="rgba(40,80,35,0.38)" />
-            ))}
-            {/* Forest dots — south of Bohdaneč */}
-            {[[32,52],[30,56],[35,54],[28,60],[33,60]].map(([fx,fy],i) => (
-              <circle key={`bf${i}`} cx={fx} cy={fy} r="1.1" fill="rgba(40,80,35,0.30)" />
-            ))}
-            {/* Forest dots — Highlands south */}
-            {[[20,65],[24,68],[18,72],[22,74]].map(([fx,fy],i) => (
-              <circle key={`hf${i}`} cx={fx} cy={fy} r="1.2" fill="rgba(40,80,35,0.28)" />
-            ))}
-
             {/* Road: Trosky → Bohdaneč → Kuttenberg (dashed) */}
             <path
               d="M 18 22 C 25 28, 30 32, 36 37 C 42 42, 48 44, 56 46 C 63 47, 67 47, 71 48"
-              stroke="rgba(200,170,100,0.20)"
-              strokeWidth="0.5"
+              stroke="rgba(220,190,120,0.25)"
+              strokeWidth="0.4"
               fill="none"
-              strokeDasharray="2,2"
+              strokeDasharray="1.5,1.5"
               strokeLinecap="round"
             />
           </svg>
 
-          {/* Region labels — large faint background text */}
+          {/* Region labels */}
           {showRegions && REGIONS.map(r => (
             <div
               key={r.name}
@@ -509,8 +540,8 @@ export default function MapPage() {
               }}
             >
               <span
-                className="font-serif text-2xl tracking-[0.35em] uppercase whitespace-nowrap select-none"
-                style={{ color: "rgba(200,180,130,0.13)", letterSpacing: "0.4em" }}
+                className="font-serif text-xl tracking-[0.35em] uppercase whitespace-nowrap select-none"
+                style={{ color: "rgba(220,200,150,0.18)", letterSpacing: "0.4em" }}
               >
                 {r.name}
               </span>
@@ -519,7 +550,15 @@ export default function MapPage() {
 
           {/* Settlement markers */}
           {showSettlements && SETTLEMENTS.map(s => (
-            <SettlementMarker key={s.id} s={s} />
+            <SettlementMarker
+              key={s.id}
+              s={s}
+              onPointerDown={(e) => {
+                // Let popover handle click; only propagate drag if hasMoved
+                e.stopPropagation();
+                onPointerDown(e, true);
+              }}
+            />
           ))}
 
           {/* DB Markers */}
@@ -527,9 +566,9 @@ export default function MapPage() {
             <Popover key={marker.id}>
               <PopoverTrigger asChild>
                 <button
-                  data-popover-trigger
                   className="absolute flex items-center justify-center w-8 h-8 -ml-4 -mt-4 text-xl hover:scale-125 transition-transform z-10 filter drop-shadow-md"
                   style={{ left: `${marker.x}%`, top: `${marker.y}%` }}
+                  onPointerDown={e => { e.stopPropagation(); onPointerDown(e, true); }}
                 >
                   <span className="pointer-events-none">{ICON_MAP[marker.category] || "📍"}</span>
                 </button>
@@ -565,22 +604,45 @@ export default function MapPage() {
 
       {/* Zoom Controls */}
       <div className="absolute bottom-6 right-6 flex flex-col gap-2 z-20">
-        <Button variant="secondary" size="icon" className="h-10 w-10 shadow-lg border-border text-lg font-bold"
-          onClick={() => setScale(s => Math.min(s + 0.25, 4))} title="Zoom in">+</Button>
-        <Button variant="secondary" size="icon" className="h-10 w-10 shadow-lg border-border text-lg font-bold"
-          onClick={() => setScale(s => Math.max(s - 0.25, 0.4))} title="Zoom out">−</Button>
-        <Button variant="secondary" size="icon" className="h-10 w-10 shadow-lg border-border mt-1" title="Reset view"
-          onClick={() => { setScale(1); setPanning({ x: 0, y: 0 }); }}>
+        <Button
+          variant="secondary" size="icon"
+          className="h-10 w-10 shadow-lg border-border"
+          onClick={() => zoom(1.25)}
+          title="Zoom in"
+        >
+          <Plus className="h-4 w-4" />
+        </Button>
+        <Button
+          variant="secondary" size="icon"
+          className="h-10 w-10 shadow-lg border-border"
+          onClick={() => zoom(0.8)}
+          title="Zoom out"
+        >
+          <Minus className="h-4 w-4" />
+        </Button>
+        <Button
+          variant="secondary" size="icon"
+          className="h-10 w-10 shadow-lg border-border mt-1"
+          title="Reset view"
+          onClick={resetView}
+        >
           <Target className="h-4 w-4" />
         </Button>
       </div>
 
-      {/* Scale indicator */}
-      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 hidden md:block">
-        <div className="bg-card/80 backdrop-blur border border-border rounded px-3 py-1 flex items-center gap-3">
+      {/* Scale hint */}
+      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 hidden md:block pointer-events-none">
+        <div className="bg-card/70 backdrop-blur border border-border rounded px-3 py-1 flex items-center gap-3">
           <div className="w-16 h-0.5 bg-foreground/40" />
           <span className="text-[10px] text-muted-foreground font-mono">~ 5 km</span>
           <div className="w-16 h-0.5 bg-foreground/40" />
+        </div>
+      </div>
+
+      {/* Mobile drag hint */}
+      <div className="absolute top-3 left-3 right-3 z-20 md:hidden">
+        <div className="bg-card/85 backdrop-blur border border-border rounded-lg px-3 py-2 text-center">
+          <p className="text-[11px] text-muted-foreground">Drag to pan · Pinch to zoom</p>
         </div>
       </div>
     </div>
